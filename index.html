@@ -44,7 +44,7 @@
     --card-bg: #1e1e2e;
     --text-primary: #e0e0ff;
     --text-secondary: #b8b8d4;
-    --text-muted: #8888a8;
+    --text-muted: #bcbcd8;
     --border-color: #2d2d44;
     --input-bg: #252538;
     --input-border: #3d3d55;
@@ -53,7 +53,7 @@
     --result-bg: #2d2d44;
     --result-border: #8b7fd4;
     --disabled-bg: #1a1a28;
-    --disabled-text: #555570;
+    --disabled-text: #9393ac;
     --weekend-color: #ff6b6b;
     --weekend-bg: #3d2020;
     --workday-bg: #2ecc71;
@@ -490,6 +490,13 @@
   .choices input {appearance:none;width:19px;height:19px;border:2px solid var(--accent-dark);border-radius:5px;cursor:pointer}
   .choices input:checked {background:var(--accent-dark)}
   .choices input:checked::after {content:"";display:block;width:5px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 auto}
+  [data-theme="dark"] .schedule legend,
+  [data-theme="dark"] .choices label {color:var(--text-primary)}
+  [data-theme="dark"] .choices label {border-color:#737394}
+  [data-theme="dark"] .choices label:has(:checked) {color:white;background:#393457;border-color:#bdaaff}
+  [data-theme="dark"] .choices input:checked::after {border-color:#19192a}
+  [data-theme="dark"] .cal-cell:is(.selected,.range-start,.range-end,.workday-return):not(.disabled) {color:#141424 !important}
+  [data-theme="dark"] .result .workday {color:#71f5ad}
 </style>
 </head>
 <body>
