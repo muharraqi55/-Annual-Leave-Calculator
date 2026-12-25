@@ -482,6 +482,14 @@
     .footer-copyright { font-size: 0.8rem; }
     .edit-mode-bar { font-size: 0.85rem; padding: 10px 14px; }
   }
+  .schedule {border:0;margin:0 0 18px;text-align:center;min-width:0}
+  .schedule legend {margin:auto;padding:10px;font-weight:bold}
+  .choices {display:flex;gap:10px}
+  .choices label {flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 4px;border:2px solid var(--border-color);border-radius:12px;cursor:pointer;font-weight:bold}
+  .choices label:has(:checked) {border-color:var(--accent-dark);background:rgba(46,170,130,.12)}
+  .choices input {appearance:none;width:19px;height:19px;border:2px solid var(--accent-dark);border-radius:5px;cursor:pointer}
+  .choices input:checked {background:var(--accent-dark)}
+  .choices input:checked::after {content:"";display:block;width:5px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 auto}
 </style>
 </head>
 <body>
@@ -512,7 +520,15 @@
 
     <div class="card">
       <h1>📅 حاسبة الإجازة السنوية</h1>
-      <p class="subtitle">انقر على اليوم في التقويم لاختيار تاريخ بداية الإجازة</p>
+      <fieldset class="schedule">
+        <legend>اختر نوع نظام الدوام</legend>
+        <div class="choices">
+          <label><input type="radio" name="schedule" value="fixed" autocomplete="off" onchange="chooseSchedule(this.value)">نهار ثابت</label>
+          <label><input type="radio" name="schedule" value="shifts" autocomplete="off" onchange="chooseSchedule(this.value)">شفتات</label>
+        </div>
+      </fieldset>
+      <div id="calculator" hidden>
+      <p class="subtitle" id="scheduleHint"></p>
 
       <div class="toggle-wrap">
         <div class="toggle-label">
@@ -604,6 +620,7 @@
         <div class="legend-item"><div class="legend-box today"></div><span>اليوم</span></div>
         <div class="legend-item"><div class="legend-box wknd">ج</div><span>الجمعة/السبت</span></div>
         <div class="legend-item"><div class="legend-box dis">✕</div><span>غير مسموح</span></div>
+      </div>
       </div>
     </div>
 
@@ -1074,11 +1091,22 @@
     localStorage.setItem('fontSize', newSize);
   }
 
+  let schedule = null;
+  function chooseSchedule(value, recalculate = true) {
+    schedule = value === 'shifts' ? 'shifts' : 'fixed';
+    document.querySelector('input[name="schedule"][value="' + schedule + '"]').checked = true;
+    document.getElementById('calculator').hidden = false;
+    document.getElementById('scheduleHint').textContent = schedule === 'shifts'
+      ? 'اختر بداية الإجازة من الرزنامة. العودة في اليوم التالي مباشرة، حتى لو كان الجمعة أو السبت.'
+      : 'اختر بداية الإجازة من الرزنامة. إذا صادفت العودة الجمعة أو السبت، يبدأ الدوام يوم الأحد.';
+    if (recalculate) autoCalculate();
+  }
+
   function getFirstWorkday(afterDate) {
     const d = new Date(afterDate);
     d.setHours(0,0,0,0);
     d.setDate(d.getDate() + 1);
-    while (d.getDay() === 5 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+    while (schedule === "fixed" && (d.getDay() === 5 || d.getDay() === 6)) d.setDate(d.getDate() + 1);
     return d;
   }
 
@@ -1281,6 +1309,7 @@
       const record = records[recordIndex];
       record.name = name;
       record.countries = countries;
+      record.schedule = schedule;
       record.days = days;
       record.startDate = selectedDate.toISOString();
       record.endDate = lastEndDate.toISOString();
@@ -1295,7 +1324,7 @@
     }
 
     const record = {
-      id: Date.now(), name, countries, days,
+      id: Date.now(), name, countries, days, schedule,
       startDate: selectedDate.toISOString(), endDate: lastEndDate.toISOString(),
       returnDate: lastReturnDate.toISOString(),
       submittedAt: new Date().toISOString()
@@ -1364,6 +1393,7 @@
     closeRecordsModal();
     closeIndividualModal();
     editingRecordId = recordId;
+    chooseSchedule(record.schedule, false);
     document.getElementById('empName').value = record.name;
     const countries = record.countries.split(/[,،]/).map(c => c.trim()).filter(c => c && c !== '—');
     document.getElementById('countryInput1').value = countries[0] || '';
